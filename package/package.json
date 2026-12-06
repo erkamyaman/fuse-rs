@@ -1,0 +1,58 @@
+{
+  "name": "fuse-rs",
+  "version": "0.1.0",
+  "description": "Fuse.js 7.5 with its fuzzy search in Rust: same results, checked case by case, faster on large lists",
+  "license": "Apache-2.0",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/erkamyaman/fuse-rs.git"
+  },
+  "homepage": "https://github.com/erkamyaman/fuse-rs#readme",
+  "bugs": {
+    "url": "https://github.com/erkamyaman/fuse-rs/issues"
+  },
+  "keywords": [
+    "fuse",
+    "fuse.js",
+    "fuzzy",
+    "search",
+    "fuzzy-search",
+    "rust",
+    "napi"
+  ],
+  "type": "commonjs",
+  "main": "index.cjs",
+  "module": "index.mjs",
+  "types": "index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./index.d.ts",
+      "import": "./index.mjs",
+      "require": "./index.cjs"
+    },
+    "./package.json": "./package.json"
+  },
+  "files": [
+    "index.cjs",
+    "index.mjs",
+    "index.d.ts",
+    "with-rust.cjs",
+    "rust.cjs",
+    "binding.cjs",
+    "native.cjs",
+    "NOTICE"
+  ],
+  "engines": {
+    "node": ">=20"
+  },
+  "peerDependencies": {
+    "fuse.js": "~7.5.0"
+  },
+  "optionalDependencies": {
+    "fuse-rs-darwin-arm64": "0.1.0",
+    "fuse-rs-darwin-x64": "0.1.0",
+    "fuse-rs-linux-x64-gnu": "0.1.0",
+    "fuse-rs-linux-arm64-gnu": "0.1.0",
+    "fuse-rs-win32-x64-msvc": "0.1.0"
+  }
+}

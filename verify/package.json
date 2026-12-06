@@ -1,0 +1,11 @@
+{
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "check": "node check-dropin.mjs",
+    "bench": "node bench.mjs"
+  },
+  "devDependencies": {
+    "fuse.js": "7.5.0"
+  }
+}

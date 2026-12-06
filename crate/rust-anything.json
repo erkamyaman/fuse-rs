@@ -1,0 +1,84 @@
+{
+  "schema": "rust-anything/bridge@1",
+  "root": "<a clone of krisk/Fuse at v7.5.0 with adapter/relevance.ts copied to src/rust/relevance.ts; see verify/README.md>",
+  "unit": "src/rust/relevance.ts",
+  "language": "ts",
+  "kind": "napi",
+  "crate_name": "relevance-rs",
+  "exports": [
+    {
+      "name": "relevance",
+      "file": "src/rust/relevance.ts",
+      "line": 23,
+      "params": [
+        {
+          "name": "text",
+          "ts_type": "string",
+          "optional": false,
+          "rest": false
+        },
+        {
+          "name": "pattern",
+          "ts_type": "string",
+          "optional": false,
+          "rest": false
+        },
+        {
+          "name": "options",
+          "ts_type": "RelevanceOptions",
+          "optional": false,
+          "rest": false
+        }
+      ],
+      "returns": "number",
+      "is_async": false,
+      "is_generator": false,
+      "type_params": [],
+      "uses_instanceof": false
+    },
+    {
+      "name": "recordRelevance",
+      "file": "src/rust/relevance.ts",
+      "line": 61,
+      "params": [
+        {
+          "name": "recordJson",
+          "ts_type": "string",
+          "optional": false,
+          "rest": false
+        },
+        {
+          "name": "pattern",
+          "ts_type": "string",
+          "optional": false,
+          "rest": false
+        },
+        {
+          "name": "options",
+          "ts_type": "RecordOptions",
+          "optional": false,
+          "rest": false
+        }
+      ],
+      "returns": "number",
+      "is_async": false,
+      "is_generator": false,
+      "type_params": [],
+      "uses_instanceof": false
+    }
+  ],
+  "classes": [],
+  "js_only": [],
+  "batches": [
+    {
+      "function": "relevance",
+      "param": "text"
+    },
+    {
+      "function": "recordRelevance",
+      "param": "recordJson"
+    }
+  ],
+  "messages": true,
+  "end_state": "bindings"
+}
