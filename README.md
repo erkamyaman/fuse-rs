@@ -25,6 +25,9 @@ import { withRust } from 'fuse-rs'
 const RustFuse = withRust(Fuse)
 ```
 
+> [!IMPORTANT]
+> **No crypto token.** This project has no coin or token, and never will. Any token using its name or mine (for example on pump.fun) is not mine: I did not create it, I don't endorse it, and I take no money from it. Don't buy it.
+
 ## Speed
 
 Measured with `node verify/bench.mjs` on an Apple M4 (10 cores), Node 24.15.0, fuse.js 7.5.0.
