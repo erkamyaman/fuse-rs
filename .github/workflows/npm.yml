@@ -27,7 +27,7 @@ jobs:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with:
-          node-version: 22
+          node-version: 24
       - run: rustup target add ${{ matrix.target }}
       - run: cargo build --release --target ${{ matrix.target }} --manifest-path crate/Cargo.toml --target-dir target
       - run: cp target/${{ matrix.target }}/release/${{ matrix.lib }} package/npm/${{ matrix.key }}/relevance_rs.${{ matrix.key }}.node
@@ -47,7 +47,7 @@ jobs:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with:
-          node-version: 22
+          node-version: 24
       - uses: actions/download-artifact@v4
         with:
           pattern: npm-*
