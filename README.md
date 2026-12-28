@@ -3,9 +3,24 @@
 [Fuse.js](https://github.com/krisk/Fuse) 7.5 with its fuzzy search running in Rust. You get the same
 results as Fuse.js, checked case by case against Fuse.js itself, and searches run faster on large lists.
 
+It is not on npm yet, so build it once from this repository, with Rust and Node 24. On a Mac with an
+M chip:
+
 ```sh
-npm install fuse-rs fuse.js@7.5
+git clone https://github.com/erkamyaman/fuse-rs
+cd fuse-rs
+cargo build --release --manifest-path crate/Cargo.toml --target-dir target
+cp target/release/librelevance_rs.dylib package/npm/darwin-arm64/relevance_rs.darwin-arm64.node
 ```
+
+Then, in a project next to it:
+
+```sh
+npm install --install-links ../fuse-rs/package ../fuse-rs/package/npm/darwin-arm64 fuse.js@7.5
+```
+
+On Linux and Windows, take the names of the folder and the library from
+[the build file](https://github.com/erkamyaman/fuse-rs/blob/main/.github/workflows/npm.yml). fuse-rs runs in Node, not in the browser.
 
 ```js
 import Fuse from 'fuse-rs'   // was: import Fuse from 'fuse.js'
@@ -34,7 +49,8 @@ Measured with `node verify/bench.mjs` on an Apple M4 (10 cores), Node 24.15.0, f
 Each list is generated from a fixed seed. "Search" is the average over six queries, best of seven
 runs, on an instance that already exists. "New + one search" builds a fresh instance and runs one
 query, which includes Fuse building its index and fuse-rs building its Rust copy. Before timing,
-the script checks that both return the same results for every query.
+the script checks that both return the same results for every query. The Rust side uses all 10 cores; on one
+core it is about 5x faster than Fuse.js.
 
 | List | Fuse.js search | fuse-rs search | Speedup | Fuse.js: new + one search | fuse-rs: new + one search |
 | --- | ---: | ---: | ---: | ---: | ---: |
@@ -102,7 +118,8 @@ What the port had to get right:
 
 The drop-in check found one bug before release: the wrapper did not pass `fieldNormWeight` to Rust
 for string lists, so 68 of 23,058 searches in that first run ranked differently. It is fixed, and
-the check now runs in CI on every platform that has a binary.
+CI runs the check on every platform that has a binary. All 25,938 searches match on Node 24 and 26. On Node 22
+the last digit of 234 scores differs.
 
 ## Run the checks yourself
 
