@@ -103,6 +103,17 @@ function withRust(Fuse) {
       this._rustBatch = null
     }
 
+    add(doc) {
+      super.add(doc)
+      this._rustBatch = null
+    }
+
+    removeAt(idx) {
+      const doc = super.removeAt(idx)
+      this._rustBatch = null
+      return doc
+    }
+
     search(query, options) {
       const limit = options == null ? -1 : options.limit === undefined ? -1 : options.limit
       if (typeof query !== 'string' || !query.trim() || !query.isWellFormed() ||

@@ -1,4 +1,7 @@
+import { copyFileSync, mkdtempSync } from 'node:fs'
 import { createRequire } from 'node:module'
+import { tmpdir } from 'node:os'
+import { join } from 'node:path'
 import { sets, queries, optionSets, books } from './data.mjs'
 
 const require = createRequire(import.meta.url)
@@ -62,6 +65,44 @@ step('remove', (f) => f.remove((d) => d.title.startsWith('The')))
 step('setCollection', (f) => f.setCollection(docs.slice(0, 7)))
 step('parsed index', (f) => f.setCollection(docs, Fuse.parseIndex(Fuse.createIndex(sets[0].keys, docs).toJSON())))
 
+let seed = 1
+const next = (n) => (seed = (seed * 48271) % 2147483647) % n
+for (const keys of [undefined, ['title', 'author.lastName']]) {
+  const item = () => (keys ? books[next(books.length)] : books[next(books.length)].title)
+  const start = Array.from({ length: 6 }, item)
+  const lists = [Fuse, RustFuse].map((Class) => new Class(start.slice(), keys ? { keys, includeScore: true } : { includeScore: true }))
+  for (let round = 0; round < 2000; round++) {
+    const edits = []
+    for (let left = next(4); left >= 0; left--) {
+      const kind = next(9)
+      const doc = item()
+      const at = next(1000)
+      if (kind < 4) edits.push((f) => f.add(doc))
+      else if (kind < 7) edits.push((f) => f._docs.length > 1 && f.removeAt(at % f._docs.length))
+      else if (kind === 7) edits.push((f) => f.remove((_, i) => i % 5 === at % 5))
+      else edits.push((f) => f.setCollection(start.slice()))
+    }
+    const q = queries[next(queries.length)]
+    searches++
+    const [w, g] = lists.map((f) => {
+      for (const edit of edits) edit(f)
+      return show(f.search(q))
+    })
+    if (w !== g) {
+      failures++
+      if (failures <= 5) console.log('MISMATCH after edits, round', round, show(q), '\n want', w.slice(0, 300), '\n got ', g.slice(0, 300))
+    }
+  }
+}
+
+const binary = Object.keys(require.cache).find((file) => file.endsWith('.node'))
+const copy = join(mkdtempSync(join(tmpdir(), 'fuse-rs-')), 'copy.node')
+copyFileSync(binary, copy)
+const { RelevanceBatch } = require(copy)
+const secondCopy = new RelevanceBatch(strings) instanceof RelevanceBatch && show(new RustFuse(strings).search('old')) === show(new Fuse(strings).search('old'))
+if (!secondCopy) failures++
+
 console.log(`${searches - failures}/${searches} searches identical to Fuse ${Fuse.version} (${inRust} answered in Rust)`)
 console.log(`instanceof Fuse: ${new RustFuse([], {}) instanceof Fuse}`)
+console.log(`a second copy of the binary in the same process: ${secondCopy}`)
 process.exit(failures ? 1 : 0)

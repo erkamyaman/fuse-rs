@@ -15,8 +15,11 @@ napi-derive = "3"
 serde = "1"
 serde_json = { version = "1", features = ["preserve_order", "float_roundtrip", "unbounded_depth"] }
 rayon = "1"
-mimalloc = "0.1"
+mimalloc = { version = "0.1", features = ["local_dynamic_tls"] }
 unicode-normalization = "0.1"
+
+[target.'cfg(target_vendor = "apple")'.dependencies]
+mimalloc = { version = "0.1.49", features = ["v2"] }
 
 [build-dependencies]
 napi-build = "2"

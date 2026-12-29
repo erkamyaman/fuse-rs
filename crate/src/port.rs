@@ -166,7 +166,7 @@ fn is_blank(text: &str) -> bool {
 
 /// Fuse's field-length norm: `round(1000 / tokens^(0.5 * weight)) / 1000`.
 fn field_norm(tokens: usize, weight: f64) -> f64 {
-    math_round(1000.0 / (tokens as f64).powf(0.5 * weight)) / 1000.0
+    math_round(1000.0 / js_pow(tokens as f64, 0.5 * weight)) / 1000.0
 }
 
 /// Words separated by ASCII whitespace or NBSP, at least 1.
@@ -760,7 +760,7 @@ impl Item {
         } else {
             field_norm(self.tokens, o.field_norm_weight)
         };
-        -score.powf(exponent)
+        -js_pow(score, exponent)
     }
 }
 
@@ -1164,6 +1164,12 @@ impl JsonReader<'_> {
 fn js_pow(base: f64, exponent: f64) -> f64 {
     if exponent.is_nan() || (base.abs() == 1.0 && exponent.is_infinite()) {
         return f64::NAN;
+    }
+    if exponent == 2.0 {
+        return base * base;
+    }
+    if exponent == 0.5 && base > 0.0 {
+        return base.sqrt();
     }
     base.powf(exponent)
 }

@@ -99,7 +99,7 @@ what the original code returns and only accepts the Rust once every recorded cas
 | record | 8,832 cases recorded from fuse.js 7.5.0: 3,422 for string lists, 5,410 for objects (records from Fuse's own `books` and `pokedex` fixtures, records with nested arrays, numbers, booleans, blanks, emoji and non-Latin text, 50 hand-written edge cases such as malformed records, bad weights and bad options, and generated ones). 622 of them throw, and the error message has to match too |
 | diff | 8,832/8,832 match on the first build, through the single-call bindings and through the batch indexes the drop-in uses (3,422 and 5,410) |
 | gate | passes: fmt, clippy, no recorded values in the port, no `unwrap` where Fuse returns an error, and 242 inputs generated fresh at gate time also match |
-| drop-in | 25,938/25,938 searches return the same JSON as fuse.js 7.5.0: 9 lists (one with a `getFn` in the options), 16 option sets, 36 queries, 5 limits, then after `add`, `removeAt`, `remove`, `setCollection` and a parsed index. Run again after installing the packed tarballs next to fuse.js 7.5.0 from npm, with the same result |
+| drop-in | 29,938/29,938 searches return the same JSON as fuse.js 7.5.0: 9 lists (one with a `getFn` in the options), 16 option sets, 36 queries, 5 limits, then after `add`, `removeAt`, `remove`, `setCollection` and a parsed index, and 4,000 searches with one to four random edits before each. Run again after installing the packed tarballs next to fuse.js 7.5.0 from npm, with the same result |
 
 What the port had to get right:
 
@@ -117,16 +117,35 @@ What the port had to get right:
   [string-list port](https://github.com/erkamyaman/rust-anything/blob/main/docs/real-world.md#fusejs).
 
 The drop-in check found one bug before release: the wrapper did not pass `fieldNormWeight` to Rust
-for string lists, so 68 of 23,058 searches in that first run ranked differently. It is fixed, and
-CI runs the check on every platform that has a binary. All 25,938 searches match on Node 24 and 26. On Node 22
-the last digit of 234 scores differs.
+for string lists, so 68 of 23,058 searches in that first run ranked differently.
+
+Two bugs got past the first version of the check. After `removeAt` and `add` with no search in
+between, the next search still used the old list. And a second copy of the package in the same Node
+process crashed it while loading. Both are fixed, and the check now tries both. CI runs it on every
+platform that has a binary.
+
+## Where it can still differ
+
+- **Node 22:** the last digit of some scores differs (433 of the 29,938 searches), and two results
+  with almost the same score can swap places. All searches match on Node 24 and 26.
+- **Options changed after `new Fuse`:** Fuse.js keeps the old ones until the query or the list
+  changes, and reads `fieldNormWeight` only once for a list of strings. fuse-rs uses the new ones at
+  once.
+- **An index edited by hand** (`fuse.getIndex().records[0].v = ...`): Rust sees it only after `add`,
+  `remove`, `removeAt` or `setCollection`.
+- **Scores that are infinite or not a number:** Fuse.js returns such a result, fuse-rs leaves it
+  out. It takes a `threshold` of 1 or more together with extreme options.
+- **Rare capital letters** that are newer than Node's Unicode tables, such as U+A7DD: Rust knows
+  their small letter, Node does not yet.
+- **A class that overrides Fuse's private methods** (names that start with `_`): Rust does not call
+  them.
 
 ## Run the checks yourself
 
 ```sh
 cd verify
 npm ci
-node check-dropin.mjs   # 25,938 searches against fuse.js 7.5.0
+node check-dropin.mjs   # 29,938 searches against fuse.js 7.5.0
 node bench.mjs          # the speed table above
 ```
 
